@@ -53,5 +53,6 @@
 
  }));
 
+ document.querySelectorAll('a[href="#calendar"]').forEach(a=>a.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();const u=new URL(location.href);u.search='';u.hash='calendar';location.href=u.href}));
  window.SitePages={show};
 })();

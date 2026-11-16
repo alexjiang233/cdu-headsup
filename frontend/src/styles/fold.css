@@ -213,3 +213,6 @@ body[data-page=query]{padding-bottom:0}
 
 .participation-overview{padding:20px 0;border-bottom:1px solid var(--fold-rule)}.participation-overview h4{font-size:18px;margin:0 0 16px}.participation-overview dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px 20px;margin:0}.participation-overview dt{font-size:14px;font-weight:650;color:var(--fold-ink)}.participation-overview dd{margin:0;font-size:15px;line-height:1.8}.participation-overview dd p{margin:0 0 5px}.overview-warning{border-left:3px solid #98643e;padding:10px 14px;background:#f8ebda;font-size:14px;line-height:1.8}.complete-requirements>summary{font-size:15px;font-weight:650;cursor:pointer;padding:16px 0;min-height:44px}.complete-requirements[open]>summary{border-bottom:1px solid var(--fold-rule)}
 @media(max-width:760px){.participation-overview dl{grid-template-columns:1fr;gap:4px}.participation-overview dd{margin-bottom:12px}.participation-overview{padding:16px 0}}
+
+#query-page .comparison-summary{display:block;margin:12px 0;padding:12px 0;border-block:1px solid var(--fold-rule);font-size:14px;line-height:1.8;color:var(--fold-ink)}
+#query-page .compare-common .compare-pair{margin-block:10px 16px}.calendar-dots .event{border-radius:2px}.calendar-dots .deadline{border-radius:50%}

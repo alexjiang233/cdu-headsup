@@ -228,7 +228,7 @@
  if(catalog.coverage){const c=catalog.coverage;document.getElementById('coverage').textContent='资料覆盖 '+c.range[0]+' 至 '+c.range[1]+'；精选页展示竞赛、项目、实践与招募，其他通知可在全部活动中查找。'}
  function storedCollege(){try{return localStorage.getItem('cdu-college-preference')||'any'}catch{return 'any'}}
  function readState(){const u=new URL(location.href),prevHash=readState.prev||'';readState.prev=u.hash;for(const k of filterKeys)state[k]=u.searchParams.get(k)||(k==='month_basis'?'seasonal':k==='interest'?storedCollege():'');const h=u.hash;state.view=(h==='#guides'||h==='#services'||h.startsWith('#guide/'))?'guides':h==='#opportunities'?'opportunities':h==='#registration'?'registration':['#compare','#year-comparison'].includes(h)?'compare':['#reference','#references'].includes(h)?'all':h==='#calendar'?'calendar':h==='#about'?'about':h==='#home'?'home':h==='#discover'?(u.search?'discover':'opportunities'):h==='#all'||h==='#results'||['q','college','level','year','category','phase','month'].some(k=>state[k])?'all':'home';
- if(state.view==='calendar'&&prevHash&&prevHash!=='#calendar'){for(const k of ['cal','cal_day','cal_view','cal_kind','cal_type','cal_college','cal_featured'])u.searchParams.delete(k);try{history.replaceState(null,'',u)}catch(_){}}
+
   if(state.view==='opportunities'){state.month='';state.year='';state.phase=''}if(!['deadline','event'].includes(state.opportunity_kind))state.opportunity_kind='deadline';if(state.featured!=='1')state.featured='';if(!catalog.colleges[state.interest])state.interest='any';if(state.college&&!catalog.colleges[state.college])state.college='';if(state.level&&!catalog.levels[state.level])state.level='';state.category=[...new Set(state.category.split(',').filter(k=>categories[k]))].join(',');if(!['seasonal','event','deadline'].includes(state.month_basis))state.month_basis='seasonal';if(state.month&&!['unknown',...Array.from({length:12},(_,i)=>String(i+1))].includes(state.month))state.month='';
   for(const key of ['year','phase'])if(![...document.getElementById(key).options].some(o=>o.value===state[key]))state[key]='';}
  function saveState(){try{const u=new URL(location.href);for(const key of filterKeys){if(state[key]&&!(key==='month_basis'&&state[key]==='seasonal'))u.searchParams.set(key,state[key]);else u.searchParams.delete(key)}u.hash=state.view==='home'?'home':state.view==='about'?'about':state.view==='compare'?'compare':state.view==='all'?'all':state.view==='registration'?'registration':state.view==='opportunities'?'opportunities':state.view==='calendar'?'calendar':'discover';history.replaceState(null,'',u)}catch(_){/* Local file previews can deny history writes; filtering still works. */}}
@@ -538,7 +538,13 @@
   if(version.conflict)for(const key of ['deadline','schedule'])values[key]='';
   return values;
  }
- function comparisonState(values){const normalized=values.map(value=>String(value||'').replace(/[\s，,。；;：:]/g,'').toLowerCase());return normalized.some(value=>!value||/^(?:[-—–]+|未知|未说明|未提取|待核实|未提供|详见原文|以原文为准)$/.test(value))?'unknown':normalized.every(value=>value===normalized[0])?'same':'changed'}
+ function comparisonState(values,field='',years=[]){
+  const normalized=values.map((value,index)=>{let text=String(value||'');
+   if(['deadline','schedule'].includes(field)&&years[index])text=text.replace(new RegExp('\\b'+String(years[index])+'(?=[年./-])','g'),'本届');
+   return text.replace(/[\s，,。；;：:]/g,'').toLowerCase()});
+  return normalized.some(value=>!value||/^(?:[-—–]+|未知|未说明|未提取|待核实|未提供|详见原文|以原文为准)$/.test(value))?'unknown':normalized.every(value=>value===normalized[0])?'same':'changed';
+ }
+
  window.ActivityComparison={values:comparisonValues,status:comparisonState};
  async function loadComparisonVersion(entry,version){
   if(version._full)return;
@@ -609,7 +615,7 @@ function comparisonCard(entry){
   });
  }
  article.append(yearbar);
- const status=el('p',undefined,'comparison-summary sr-only');
+ const status=el('p',undefined,'comparison-summary');
  status.setAttribute('role','status');status.setAttribute('aria-live','polite');status.setAttribute('aria-atomic','true');
  const warning=el('p',undefined,'compare-warning');warning.hidden=true;
  const badges=el('nav',undefined,'compare-badges');badges.setAttribute('aria-label',entry.title+' · 对照分组');
@@ -756,32 +762,32 @@ function comparisonCard(entry){
    const texts=chosen.map((version,index)=>fieldValue(version,key,values[index]));
    const uncertainPair=chosen.some(version=>uncertain(version,key));
    return {key,label:labels.get(key)||key,values:texts,notes:chosen.map(version=>notesFor(version,key)),
-    status:uncertainPair?'unverified':!complete?'unknown':comparisonState(texts)};
+    status:uncertainPair?'unverified':!complete?'unknown':comparisonState(texts,key,chosen.map(v=>v.year))};
   });
   const changed=rows.filter(row=>row.status==='changed'),same=rows.filter(row=>row.status==='same');
   const unknown=rows.filter(row=>row.status==='unknown'),unverified=rows.filter(row=>row.status==='unverified');
   const pendingRows=rows.filter(row=>row.status==='unknown'||row.status==='unverified');
-  differenceBody.replaceChildren(...changed.slice(0,3).map(fieldArticle));
+  differenceBody.replaceChildren(...changed.slice(0,5).map(fieldArticle));
   if(!changed.length)differenceBody.append(el('p',complete?'当前所选通知暂无可确认的文字差异；待补、待核实项不参与判断。':'完整通知尚未齐备，暂不判断差异。'));
-  if(changed.length>3){
+  if(changed.length>5){
    const more=el('div',undefined,'compare-more');more.id=prefix+'-more';more.hidden=true;
-   more.append(...changed.slice(3).map(fieldArticle));
-   const expand=el('button','再看其余 '+(changed.length-3)+' 项','text-button');expand.type='button';
+   more.append(...changed.slice(5).map(fieldArticle));
+   const expand=el('button','再看其余 '+(changed.length-5)+' 项','text-button');expand.type='button';
    expand.setAttribute('aria-controls',more.id);expand.setAttribute('aria-expanded','false');
    expand.addEventListener('click',()=>{
     more.hidden=!more.hidden;expand.setAttribute('aria-expanded',String(!more.hidden));
-    expand.textContent=more.hidden?'再看其余 '+(changed.length-3)+' 项':'收起其余 '+(changed.length-3)+' 项';
+    expand.textContent=more.hidden?'再看其余 '+(changed.length-5)+' 项':'收起其余 '+(changed.length-5)+' 项';
     if(!more.hidden)more.firstElementChild.firstElementChild.focus({preventScroll:true});
     animate();
    });
    differenceBody.append(more,expand);
   }
-  const commonText=el('p');
+  const commonText=el('div');
   if(same.length){
    commonText.append('两年相同（'+chosen.map(version=>version.year+' 年').join(' / ')+'）：');
    same.forEach((row,index)=>{
     if(index)commonText.append('；');
-    commonText.append(el('strong',row.label+'：'),document.createTextNode(row.values[0]));
+    if(['deadline','schedule'].includes(row.key)){commonText.append(el('strong',row.label+'：对应年份的月日与提取文字相同'),paired(row))}else commonText.append(el('strong',row.label+'：'),document.createTextNode(row.values[0]));
    });
   }else commonText.textContent=complete?'暂无可合并的相同文字。':'完整通知尚未齐备，暂不判断共性。';
   commonBody.replaceChildren(commonText);
