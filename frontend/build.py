@@ -125,7 +125,7 @@ def build():
             raise SystemExit(f'缺少脚本：{name}')
     ASSETS.mkdir(parents=True, exist_ok=True)
     (ASSETS / 'app.css').write_text(css + BOOT_STYLE, encoding='utf-8', newline='\n')
-    shutil.copyfile(SRC / 'scripts' / 'api.js', ASSETS / 'api.js')
+    (ASSETS / 'api.js').write_text((SRC / 'scripts' / 'opportunity-core.js').read_text(encoding='utf-8')+'\n'+(SRC / 'scripts' / 'api.js').read_text(encoding='utf-8'), encoding='utf-8')
     for name in SCRIPTS:
         shutil.copyfile(SRC / 'scripts' / name, ASSETS / name)
 
@@ -136,7 +136,7 @@ def build():
     version_seed = VERSION_PATH.read_bytes()
     digest = hashlib.sha256((template+css+BOOT_SCRIPT+BOOT_STYLE).encode())
     digest.update(version_seed)
-    for name in ['api.js',*SCRIPTS]:digest.update((SRC/'scripts'/name).read_bytes())
+    for name in ['opportunity-core.js','api.js',*SCRIPTS]:digest.update((SRC/'scripts'/name).read_bytes())
     for source in EXTRA_ASSETS.values():digest.update(source.read_bytes())
     version = digest.hexdigest()[:16]
     boot = BOOT_SCRIPT.replace('SCRIPTS_PLACEHOLDER', json.dumps([f'assets/{n}?v={version}' for n in SCRIPTS]))

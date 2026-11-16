@@ -188,3 +188,17 @@ body[data-page=query]{padding-bottom:0}
  .fold-filter-dialog .college-preference select,.fold-filter-dialog .filter-group select,.fold-filter-dialog .timing-choice select{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){#query-page *,#query-page *::before,#query-page *::after,.fold-filter-dialog *,.fold-filter-dialog::backdrop{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Recent opportunities: a small, explicit date scope above the index. */
+.opportunity-panel{padding:18px 0 20px;border-bottom:1px solid var(--fold-line,#e6d5ce);margin-bottom:18px}
+.opportunity-panel[hidden]{display:none}
+.opportunity-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.opportunity-switch{display:flex;gap:6px;flex-wrap:wrap}
+.opportunity-switch button{font:inherit;font-size:14px;color:var(--fold-ink,#6b1723);background:transparent;border:1px solid #dcc8c0;border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.opportunity-switch button[aria-pressed=true]{background:#6b1723;color:#fff5e8;border-color:#6b1723}
+.opportunity-panel p,#opportunity-range{font-size:13px;line-height:1.8;color:var(--fold-muted,#826d69)}
+.opportunity-panel p{margin:12px 0 0;max-width:70ch}
+.opportunity-panel a{margin-inline:4px;text-underline-offset:3px}
+.opportunity-switch button:focus-visible{outline:2px solid #6b1723;outline-offset:3px}
+@media(max-width:600px){.opportunity-panel{padding:14px 0 16px}.opportunity-toolbar{gap:8px}.opportunity-switch button{font-size:13px;padding:9px 12px}}
+@media(max-width:760px){#query-page #views{display:flex;overflow-x:auto;flex-wrap:nowrap;gap:16px;scrollbar-width:thin}#query-page #views a{flex:0 0 auto;white-space:nowrap;padding-inline:4px}}

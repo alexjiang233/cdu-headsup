@@ -21,7 +21,7 @@ from django.db.models import (Case, CharField, Count, F, FilteredRelation, Max, 
                               Subquery, Value, When, Window)
 from django.db.models.functions import Coalesce, Concat, RowNumber
 from django.utils import timezone
-from . import participation
+from . import participation, opportunities
 
 from .models import (Activity, ActivityGroup, CampusService, Fact, Guide, Notice, SiteMeta,
                      Taxonomy)
@@ -610,6 +610,8 @@ class Filters:
     interest: str = 'any'
     page: int = 1
     page_size: int = 12
+    opportunity_kind: str = 'deadline'
+    featured: bool = False
 
 
 def relevant(version: dict, college: str) -> bool:
@@ -692,7 +694,9 @@ def featured_excluded(entry: dict) -> bool:
 
 def row_matches(row: CardRow, filters: Filters) -> bool:
     entry = serialize_entry(row.card, row.notices)
-    if filters.view == 'discover':
+    if filters.view == 'opportunities' and entry.get('kind') == 'reference':
+        return False
+    if filters.view == 'discover' or filters.featured:
         if not (entry.get('featured') and entry.get('spotlight')) or entry.get('group_of'):
             return False
         if featured_excluded(entry):
@@ -707,7 +711,12 @@ def row_matches(row: CardRow, filters: Filters) -> bool:
             return False
     if not search_match(row, filters.q):
         return False
-    return select_version(row.notices, filters) is not None
+    selected = select_version(row.notices, filters)
+    if selected is None:
+        return False
+    if filters.view == 'opportunities':
+        return opportunities.node(serialize_notice(selected), filters.opportunity_kind, china_now()) is not None
+    return True
 
 
 def _sql_scope(filters: Filters):
@@ -758,7 +767,7 @@ def _sql_scope(filters: Filters):
 def _plain_filters(filters: Filters) -> bool:
     """没有任何筛选：可以用 SQL 排序分页的快速路径。"""
     return not any([filters.q, filters.category, filters.college, filters.level,
-                    filters.year, filters.month, filters.view != 'all']) and \
+                    filters.year, filters.month, filters.featured, filters.view != 'all']) and \
         filters.interest in ('', 'any')
 
 
@@ -810,7 +819,11 @@ def query_entries(filters: Filters) -> dict:
         return (version.published.isoformat() if version and version.published else '',
                 row.card.title, row.card.id)
 
-    rows.sort(key=sort_key, reverse=True)
+    if filters.view == 'opportunities':
+        rows.sort(key=lambda row: (opportunities.node(serialize_notice(select_version(row.notices, filters)),
+                      filters.opportunity_kind, china_now())['sort_at'], row.card.id))
+    else:
+        rows.sort(key=sort_key, reverse=True)
     total = len(rows)
     size = filters.page_size
     pages = max(1, (total + size - 1) // size)
@@ -847,6 +860,8 @@ def decorate(row: CardRow, filters: Filters) -> dict:
     entry['selected_source_url'] = version.get('source_url')
     entry['selected_year'] = version.get('year')
     entry['selected_notice_id'] = notice.id
+    if filters.view == 'opportunities':
+        entry['opportunity'] = opportunities.node(version, filters.opportunity_kind, china_now())
     return entry
 
 # ---------------------------------------------------------------- 详情

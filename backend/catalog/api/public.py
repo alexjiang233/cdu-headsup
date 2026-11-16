@@ -76,8 +76,14 @@ def taxonomies(request):
 @require_GET
 def activity_list(request):
     view = request.GET.get('view', 'all')
-    if view not in ('all', 'discover', 'registration', 'compare'):
-        raise BadRequest('view 只能是 all / discover / registration / compare')
+    if view not in ('all', 'discover', 'registration', 'compare', 'opportunities'):
+        raise BadRequest('view 只能是 all / discover / registration / compare / opportunities')
+    opportunity_kind = request.GET.get('opportunity_kind', 'deadline')
+    if opportunity_kind not in ('deadline', 'event'):
+        raise BadRequest('opportunity_kind 只能是 deadline / event')
+    featured = request.GET.get('featured', '')
+    if featured not in ('', '0', '1'):
+        raise BadRequest('featured 只能是 0 / 1')
     month = request.GET.get('month', '')
     if month and month != 'unknown':
         try:
@@ -108,6 +114,8 @@ def activity_list(request):
         interest=request.GET.get('interest', 'any'),
         page=page,
         page_size=page_size,
+        opportunity_kind=opportunity_kind,
+        featured=featured == '1',
     )
     data = services.query_entries(filters)
     results = data['results']

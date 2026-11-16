@@ -83,9 +83,12 @@ window.CduApi = (() => {
   function filtersFrom(params) {
     params = params || {};
     const view = params.view === undefined || params.view === null || params.view === '' ? 'all' : String(params.view);
-    if (!['all', 'discover', 'registration', 'compare'].includes(view)) {
-      throw badRequest('view 只能是 all / discover / registration / compare');
+    if (!['all', 'discover', 'registration', 'compare', 'opportunities'].includes(view)) {
+      throw badRequest('view 只能是 all / discover / registration / compare / opportunities');
     }
+    const opportunityKind = String(params.opportunity_kind || 'deadline');
+    if (!['deadline', 'event'].includes(opportunityKind)) throw badRequest('opportunity_kind 只能是 deadline / event');
+    if (!['', '0', '1'].includes(String(params.featured ?? ''))) throw badRequest('featured 只能是 0 / 1');
     let month = params.month === undefined || params.month === null ? '' : String(params.month);
     if (month && month !== 'unknown') {
       if (!/^[+-]?\d+$/.test(month.trim())) throw badRequest('month 需要 1-12 或 unknown');
@@ -105,6 +108,8 @@ window.CduApi = (() => {
     return {
       q: String(params.q === undefined || params.q === null ? '' : params.q).slice(0, 120),
       view,
+      opportunity_kind: opportunityKind,
+      featured: String(params.featured || '') === '1',
       category: String(params.categories || params.category || ''),
       college: String(params.college === undefined || params.college === null ? '' : params.college),
       level: String(params.level === undefined || params.level === null ? '' : params.level),
@@ -348,7 +353,8 @@ window.CduApi = (() => {
 
   function rowMatches(card, filters) {
     const entry = card.entry;
-    if (filters.view === 'discover') {
+    if (filters.view === 'opportunities' && entry.kind === 'reference') return false;
+    if (filters.view === 'discover' || filters.featured) {
       if (!(entry.featured && entry.spotlight) || entry.group_of) return false;
       if (featuredExcluded(entry)) return false;
     }
@@ -358,7 +364,8 @@ window.CduApi = (() => {
     }
     if (filters.category && !filters.category.split(',').includes(entry.category)) return false;
     if (!searchMatch(card, filters.q)) return false;
-    return selectVersion(card, filters) !== null;
+    const selected = selectVersion(card, filters);
+    return selected !== null && (filters.view !== 'opportunities' || Boolean(CduOpportunity.node(selected, filters.opportunity_kind, nowMs())));
   }
 
   function noticeScopeMatch(meta, filters) {
@@ -454,6 +461,7 @@ window.CduApi = (() => {
     entry.selected_source_url = target.source_url;
     entry.selected_year = target.year;
     entry.selected_notice_id = target.notice_id;
+    if (filters.view === 'opportunities') entry.opportunity = CduOpportunity.node(target, filters.opportunity_kind, nowMs());
     return entry;
   }
 
@@ -556,7 +564,7 @@ window.CduApi = (() => {
 
   function plainFilters(filters) {
     return !filters.q && !filters.category && !filters.college && !filters.level &&
-      !filters.year && !filters.month && filters.view === 'all' &&
+      !filters.year && !filters.month && !filters.featured && filters.view === 'all' &&
       (filters.interest === '' || filters.interest === 'any');
   }
 
@@ -591,6 +599,11 @@ window.CduApi = (() => {
       matched.sort((left, right) => {
         const leftVersion = selectVersion(left, filters);
         const rightVersion = selectVersion(right, filters);
+        if (filters.view === 'opportunities') {
+          const difference = compareText(CduOpportunity.node(leftVersion, filters.opportunity_kind, nowMs()).sort_at,
+            CduOpportunity.node(rightVersion, filters.opportunity_kind, nowMs()).sort_at);
+          return difference || compareText(left.card_id, right.card_id);
+        }
         const publishedCompare = compareText(
           leftVersion && leftVersion.published ? leftVersion.published : '',
           rightVersion && rightVersion.published ? rightVersion.published : '',

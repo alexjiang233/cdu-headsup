@@ -399,11 +399,11 @@ def assemble_site(exported_at: str, snapshot_info: dict) -> dict:
     for name in frontend_build.SCRIPTS:
         if not (SRC / 'scripts' / name).exists():
             raise SystemExit(f'缺少脚本：{name}')
-    adapter_template = (SRC / 'scripts' / 'api-static.js').read_text(encoding='utf-8')
+    adapter_template = (SRC / 'scripts' / 'opportunity-core.js').read_text(encoding='utf-8')+'\n'+(SRC / 'scripts' / 'api-static.js').read_text(encoding='utf-8')
     if '__CDU_BUILD_REVISION__' not in adapter_template:
         raise SystemExit('静态适配器缺少版本占位符')
 
-    data_files = sorted(path for path in DATA.rglob('*.json'))
+    data_files = sorted(path for path in DATA.rglob('*.json') if path != DATA / 'build.json')
     asset_sources = [
         SRC / 'index.template.html',
         frontend_build.VERSION_PATH,
@@ -413,6 +413,7 @@ def assemble_site(exported_at: str, snapshot_info: dict) -> dict:
         *([SRC / 'styles' / 'journey.css'] if frontend_build.INCLUDE_JOURNEY else []),
         *frontend_build.EXTRA_ASSETS.values(),
         SRC / 'scripts' / 'api-static.js',
+        SRC / 'scripts' / 'opportunity-core.js',
         *[SRC / 'scripts' / name for name in frontend_build.SCRIPTS],
     ]
     seed = {

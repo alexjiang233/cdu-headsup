@@ -1,0 +1,13 @@
+{
+  "now": "2026-11-15T10:00:00+08:00",
+  "cases": [
+    {"name":"deadline today, day precision","version":{"deadline":"2026-11-15","deadline_precision":"day","deadline_status":"confirmed","deadline_kind":"registration","registration_windows":[{"start":"2026-11-10","end":"2026-11-18"}]},"kind":"deadline","expected":{"kind":"deadline","date":"2026-11-15T23:59:59+08:00","precision":"day","label":"报名截止","status":"open","status_label":"报名中","sort_at":"2026-11-15T23:59:59+08:00"}},
+    {"name":"deadline on day 29 included","version":{"deadline":"2026-12-14","deadline_precision":"day","deadline_status":"confirmed","deadline_kind":"submission"},"kind":"deadline","expected":{"kind":"deadline","date":"2026-12-14T23:59:59+08:00","precision":"day","label":"作品提交截止","status":"before_deadline","status_label":"作品提交截止未到","sort_at":"2026-12-14T23:59:59+08:00"}},
+    {"name":"deadline on day 30 excluded","version":{"deadline":"2026-12-15","deadline_precision":"day","deadline_status":"confirmed","deadline_kind":"combined"},"kind":"deadline","expected":null},
+    {"name":"event today, registration already closed","version":{"stage_start":"2026-11-15","stage_status":"confirmed","deadline":"2026-11-14","deadline_precision":"day","deadline_status":"confirmed","deadline_kind":"registration"},"kind":"event","expected":{"kind":"event","date":"2026-11-15","precision":"day","label":"活动开始","status":"today","status_label":"今日开展 · 报名已截止","sort_at":"2026-11-15"}},
+    {"name":"event day 29 included","version":{"stage_start":"2026-12-14","stage_status":"confirmed"},"kind":"event","expected":{"kind":"event","date":"2026-12-14","precision":"day","label":"活动开始","status":"upcoming","status_label":"即将开展","sort_at":"2026-12-14"}},
+    {"name":"unconfirmed deadline excluded","version":{"deadline":"2026-11-16","deadline_precision":"day","deadline_status":"unverified","deadline_kind":"registration"},"kind":"deadline","expected":null},
+    {"name":"unconfirmed event excluded","version":{"stage_start":"2026-11-16","stage_status":"unverified"},"kind":"event","expected":null},
+    {"name":"invalid node kind excluded","version":{"deadline":"2026-11-16","deadline_precision":"day","deadline_status":"confirmed","deadline_kind":"registration"},"kind":"other","expected":null}
+  ]
+}
