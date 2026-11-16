@@ -69,9 +69,9 @@
       const heading = document.querySelector('#catalog-list .entry-title-button');
       if (heading) heading.focus({ preventScroll: true });
     }),
-    button('star', '只看精选活动', () => goView('discover')),
-    button('grid', '看全部活动', () => goView('all')),
-    button('clock', '看往届对比', () => goView('compare'))
+    
+    
+    
   );
   const right = document.createElement('aside');
   right.className = 'side-rail rail-right';

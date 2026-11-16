@@ -1269,6 +1269,14 @@ body[data-page=query]{padding-bottom:0}
 @media(max-width:600px){.opportunity-panel{padding:14px 0 16px}.opportunity-toolbar{gap:8px}.opportunity-switch button{font-size:13px;padding:9px 12px}}
 @media(max-width:760px){#query-page #views{display:flex;overflow-x:auto;flex-wrap:nowrap;gap:16px;scrollbar-width:thin}#query-page #views a{flex:0 0 auto;white-space:nowrap;padding-inline:4px}}
 
+/* Filter draft and applied results use the same controls, inside a native modal. */
+.featured-filter{display:flex;gap:9px;align-items:center;min-height:44px;font-size:14px;margin-bottom:12px}
+.featured-filter input{accent-color:#6b1723;width:17px;height:17px}
+.fold-filter-dialog:modal{overscroll-behavior:contain}
+.fold-filter-dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+#query-page .filter-group[hidden],.fold-filter-dialog .filter-group[hidden],#month-panel[hidden]{display:none}
+@media(max-width:760px){#query-page #views{display:flex;gap:24px}.fold-filter-dialog{height:min(78dvh,700px);max-height:80dvh}.fold-filter-host{scroll-padding-bottom:16px}}
+
 /* 启动与失败状态：数据未就绪时给出可见反馈，不把空白当成“没有内容” */
 #boot-status{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;background:#6b1723;color:#fff1da;font:14px/1.5 system-ui,sans-serif;overflow:hidden}
 #boot-status[hidden]{display:none}
