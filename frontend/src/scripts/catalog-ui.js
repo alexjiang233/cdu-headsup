@@ -339,15 +339,15 @@
   return labels.join('、');
  }
  function audienceDetail(value){
-  let text=String(value||'').replace(/\s+/g,' ').replace(/^(?:参与|申请|申报|活动|面向|招募|参赛)?对象\s*[:：]\s*/,'')
+  const exclusions=[];const protectedValue=String(value||'').replace(/(?:不含|不包括|不包含|不招收|不招|不面向|不接受|不适用|不列入|排除|非)[^；;，,。]*/g,clause=>{exclusions.push(clause);return '\uE101'+(exclusions.length-1)+'\uE102'});
+  let text=protectedValue.replace(/\s+/g,' ').replace(/^(?:参与|申请|申报|活动|面向|招募|参赛)?对象\s*[:：]\s*/,'')
    .replace(/(?:具有|取得|拥有)(?:成都大学|我校|本校)?正式学籍的/g,'')
    .replace(/(?:成都大学|我校|本校)(?=全日制|在校|全体|本科|本[、专]|专科|研究生)/g,'');
-  const protectedMark='\uE000';
-  text=text.replace(/(?:不含|不包括|不包含|不招收|不招|不面向|不接受|不适用|不列入|排除|非)[^；;，,。]{0,20}/g,clause=>clause.replace(/全日制(?:在校)?/g,protectedMark))
-   .replace(/全日制(?:在校)?/g,'').replaceAll(protectedMark,'全日制').replace(/在校(?=本科|本[、专]|专科|研究生)/g,'')
+  text=text.replace(/全日制在校/g,'全日制').replace(/在校(?=本科|本[、专]|专科|研究生)/g,'')
    .replace(/全体(?:在校)?本科(?:生|学生)/g,'本科生').replace(/本科学生/g,'本科生')
    .replace(/研究生学生/g,'研究生').replace(/(?:全校学生|全体在校学生|全体在校生)/g,'全体学生')
    .replace(/^[；;，,。\s]+|[；;，,。\s]+$/g,'').trim();
+  text=text.replace(/\uE101(\d+)\uE102/g,(_,i)=>exclusions[Number(i)]);
   const membersOnly=/^(?:(?:全体|全校|所有|在校|成都大学|我校|本校|本科生|专科生|本科|本专科|本[、，,\/与及和]?专科|专科|高职|高专|研究生|硕士|博士|学生|在校生|师生|教师|教职工)|[、，,\/；;与及和\s])+$/;
   if(text&&membersOnly.test(text))return conciseAudience(text)||text;
   return text;
@@ -423,7 +423,7 @@
   top.append(el('span',status.label,'phase '+status.tone));a.append(top);
   const head=el('div',undefined,'fold-entry-head'),main=el('div',undefined,'fold-entry-main');
   const h=el('h3'),title=el('button',entry.title,'entry-title-button');title.type='button';title.setAttribute('aria-expanded','false');h.append(title);main.append(h);
-  const audience=version.audience||'参与对象尚未明确，请查看原文';
+  const audience=audienceDetail(version.audience)||'参与对象尚未明确，请查看原文';
   const audienceLine=el('p',undefined,'fold-audience');audienceLine.append(el('span','适合谁'),el('span',audience));audienceLine.title=audience;main.append(audienceLine);
   main.append(el('p',(version.year?version.year+' 年公告':'年份未明确')+' · '+(version.published?'发布于 '+date(version.published):'发布日期待核实'),'fold-publication'));
   const dates=el('div',undefined,'fold-dates');
@@ -446,13 +446,25 @@
   else {
    const notices=el('div',undefined,'fold-date-notes');for(const [field,label] of [['deadline','截止'],['stage','活动日期']]){if(version[field+'_note'])notices.append(el('p',label+'说明：'+version[field+'_note']));const ev=version[field+'_evidence'];if(ev?.locator){const evBox=el('details');evBox.append(el('summary',label+'依据 · '+ev.locator),el('blockquote',ev.quote||''));if(safeCduUrl(ev.source_url))evBox.append(link('查看原文',ev.source_url));notices.append(evBox)}}if(notices.children.length)body.append(notices);
    const details=mergedProfile(version),content=el('div',undefined,'fold-detail-grid');
+   const overview=el('section',undefined,'participation-overview');overview.setAttribute('aria-label','参与摘要');overview.append(el('h4','先看参与要点'));
+   if(version.conflict||version.deadline_status==='conflict'||version.stage_status==='conflict')overview.append(el('p','这份通知的日期或版本存在差异，行动前请核对下方说明与官方原文。','overview-warning'));
+   const summary=el('dl');
+   const answers=[['我能参加吗',[audience]],['什么时候',[
+     version.deadline?(deadlineLabelOf(version)+'：'+fmtDate(version.deadline,version.deadline_precision)+(['unverified','conflict'].includes(version.deadline_status)?'（待核对）':'')):'',
+     version.stage_start?('活动日期：'+fmtDate(version.stage_start,'day')+(version.stage_end&&version.stage_end!==version.stage_start?' — '+fmtDate(version.stage_end,'day'):'')+(['unverified','conflict'].includes(version.stage_status)?'（待核对）':'')):''].filter(Boolean)],
+     ['在哪里',(details.get('location')?.items||[]).slice(0,2).map(i=>i.text)],
+     ['要准备什么',(details.get('materials')?.items||[]).slice(0,2).map(i=>i.text)],
+     ['下一步怎么做',(details.get('registration')?.items||[]).slice(0,2).map(i=>i.text)]];
+   const missing={'什么时候':'尚无可用的结构化日期，请查看日程与原文。','在哪里':'尚未提取到明确地点，请查看原文。','要准备什么':'尚未提取到明确材料清单，请查看完整要求。','下一步怎么做':'尚未提取到完整报名步骤，请通过官方原文确认。'};
+   for(const [question,items] of answers){summary.append(el('dt',question));const answer=el('dd');for(const text of items.length?items:[missing[question]])answer.append(el('p',text));summary.append(answer)}overview.append(summary);body.insertBefore(overview,notices.children.length?notices:null);
+ 
    renderGroups(content,details);
    const audienceSection=[...content.children].find(s=>s.dataset.kind==='audience');if(!audienceSection&&version.audience){const sec=el('section',undefined,'profile-section');sec.dataset.kind='audience';sec.append(el('h5','参与对象'),el('p',version.audience));content.prepend(sec)}
    const order=['schedule','location','audience','conditions','quota','registration','materials','fees','benefits','content','contact','duties','notes','other'];
    [...content.children].sort((x,y)=>order.indexOf(x.dataset.kind)-order.indexOf(y.dataset.kind)).forEach(sec=>content.append(sec));
    const toc=el('nav',undefined,'fold-detail-nav');toc.setAttribute('aria-label','详情章节');
    for(const sec of content.children){sec.id='detail-'+entry.id+'-'+sec.dataset.kind;const b=el('button',profileNames[sec.dataset.kind]||'说明');b.type='button';b.addEventListener('click',()=>{sec.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'});sec.tabIndex=-1;sec.focus({preventScroll:true})});toc.append(b)}
-   body.append(toc,content);
+   const complete=el('details',undefined,'complete-requirements');complete.append(el('summary','完整条件与准备 · '+content.children.length+' 个栏目'),toc,content);body.append(complete);
    if(!content.children.length)body.append(el('p','暂无已提取的详细条款，请核对原文。'));
    if(entry.collegeSelections?.length){const sec=el('section',undefined,'profile-section');sec.append(el('h5','学院内部选拔'));for(const item of entry.collegeSelections){sec.append(el('p',item.text));if(safeCduUrl(item.url))sec.append(link('官方原文',item.url))}body.append(sec)}
    evidence(body,entry,version);

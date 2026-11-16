@@ -392,6 +392,18 @@ def assemble_site(exported_at: str, snapshot_info: dict) -> dict:
     sys.path.insert(0, str(HERE))
     import build as frontend_build
 
+    # A bounded preview uses the same accepted notice projection, not the 12 MB search index.
+    catalog = json.loads((DATA / 'catalog.json').read_text(encoding='utf-8'))
+    version_keys = ('notice_id','year','published','source_url','audience','deadline','deadline_kind',
+                    'deadline_precision','deadline_status','stage_start','stage_end','stage_status',
+                    'conflict','registration_windows')
+    preview = []
+    for card in catalog['cards']:
+        entry = card['entry']
+        preview.append({**{k:entry.get(k) for k in ('id','title','category','category_label','kind')},
+                        'versions':[{k:v.get(k) for k in version_keys} for v in entry['versions']]})
+    write_json(DATA / 'opportunities.json', {'entries':preview})
+
     template = (SRC / 'index.template.html').read_text(encoding='utf-8')
     published = json.loads((DATA / 'meta.json').read_text(encoding='utf-8')).get('published_at')
     database_date = datetime.fromisoformat(published.replace('Z','+00:00')).astimezone(ZoneInfo('Asia/Shanghai')).strftime('%Y.%m.%d') if published else '—'

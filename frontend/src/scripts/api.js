@@ -79,6 +79,14 @@ window.CduApi = (() => {
     return request('activities/?' + query.toString());
   }
 
+  async function recentPreview(kind = 'deadline') {
+    const [recent, compare] = await Promise.all([
+      activities({view:'opportunities',opportunity_kind:kind,page_size:4}),
+      activities({view:'compare',page_size:1}).catch(()=>({results:[]})),
+    ]);
+    return {...recent, comparison:compare.results?.[0] || null};
+  }
+
   function detail(id, noticeId) {
     const suffix = noticeId ? '?notice=' + encodeURIComponent(noticeId) : '';
     return request('activities/' + encodeURIComponent(id) + '/' + suffix);
@@ -122,6 +130,6 @@ window.CduApi = (() => {
     })));
   }
 
-  return { boot, request, activities, detail, calendar, guides, guide, services, onReady,
+  return { boot, request, activities, recentPreview, detail, calendar, guides, guide, services, onReady,
            loadScripts, state };
 })();

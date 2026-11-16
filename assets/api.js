@@ -38,7 +38,7 @@ window.CduProjection = window.CduProjection || {
 
 window.CduApi = (() => {
   'use strict';
-  const REVISION = 'rev-static-20261116-c9de9bf5a5';
+  const REVISION = 'rev-static-20261116-d122358d3a';
   const FIXED_NOW = (() => {
     try {
       const raw = globalThis.CDU_STATIC_NOW;
@@ -660,6 +660,26 @@ window.CduApi = (() => {
     };
   }
 
+  async function recentPreview(kind = 'deadline') {
+    const data = await getJson(['opportunities.json']);
+    const entries = data.entries || [];
+    const rows = [];
+    for (const entry of entries) {
+      if (entry.kind === 'reference') continue;
+      const version = (entry.versions || []).slice().sort((a,b) =>
+        (b.year || 0) - (a.year || 0) || compareText(b.published || '', a.published || ''))[0];
+      if (!version) continue;
+      const opportunity = CduOpportunity.node(version, kind, nowMs());
+      if (opportunity) rows.push({...entry, versions:[version], opportunity,
+        selected_notice_id:version.notice_id, selected_source_url:version.source_url});
+    }
+    rows.sort((a,b)=>compareText(a.opportunity.sort_at,b.opportunity.sort_at)||compareText(a.id,b.id));
+    const comparable = entries.filter(e => new Set(e.versions.map(v=>v.year).filter(Boolean)).size > 1);
+    const latest=e=>e.versions.slice().sort((a,b)=>(b.year||0)-(a.year||0)||compareText(b.published||'',a.published||''))[0];
+    comparable.sort((a,b)=>compareText(latest(b)?.published||'',latest(a)?.published||'')||compareText(b.title,a.title)||compareText(b.id,a.id));
+    return {count:rows.length, results:rows.slice(0,4), comparison:comparable[0] || null};
+  }
+
   async function detail(id, noticeId) {
     try {
       const bundle = await getJson(['details', `${String(id)}.json`]);
@@ -932,7 +952,7 @@ window.CduApi = (() => {
   }
 
   return {
-    boot, request, activities, detail, calendar, guides, guide, services,
+    boot, request, activities, recentPreview, detail, calendar, guides, guide, services,
     onReady, loadScripts, state,
   };
 })();
