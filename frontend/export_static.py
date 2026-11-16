@@ -441,9 +441,10 @@ def assemble_site(exported_at: str, snapshot_info: dict) -> dict:
     assets.mkdir(parents=True, exist_ok=True)
     (assets / 'app.css').write_text(css + frontend_build.BOOT_STYLE, encoding='utf-8', newline='\n')
     for name in frontend_build.SCRIPTS:
-        shutil.copyfile(SRC / 'scripts' / name, assets / name)
+        (assets / name).write_text((SRC / 'scripts' / name).read_text(encoding='utf-8'), encoding='utf-8', newline='\n')
     for name, source in frontend_build.EXTRA_ASSETS.items():
         if source.suffix == '.html': (assets / name).write_text(frontend_build.render_site_metadata(source.read_text(encoding='utf-8'), database_date), encoding='utf-8', newline='\n')
+        elif source.suffix == '.js': (assets / name).write_text(source.read_text(encoding='utf-8'), encoding='utf-8', newline='\n')
         else: shutil.copyfile(source, assets / name)
     adapter = adapter_template.replace('__CDU_BUILD_REVISION__', build_id)
     (assets / 'api.js').write_text(adapter, encoding='utf-8', newline='\n')

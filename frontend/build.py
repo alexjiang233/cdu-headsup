@@ -128,10 +128,11 @@ def build():
     (ASSETS / 'app.css').write_text(css + BOOT_STYLE, encoding='utf-8', newline='\n')
     (ASSETS / 'api.js').write_text((SRC / 'scripts' / 'opportunity-core.js').read_text(encoding='utf-8')+'\n'+(SRC / 'scripts' / 'api.js').read_text(encoding='utf-8'), encoding='utf-8')
     for name in SCRIPTS:
-        shutil.copyfile(SRC / 'scripts' / name, ASSETS / name)
+        (ASSETS / name).write_text((SRC / 'scripts' / name).read_text(encoding='utf-8'), encoding='utf-8', newline='\n')
 
     for name, source in EXTRA_ASSETS.items():
         if source.suffix == '.html': (ASSETS / name).write_text(render_site_metadata(source.read_text(encoding='utf-8')), encoding='utf-8', newline='\n')
+        elif source.suffix == '.js': (ASSETS / name).write_text(source.read_text(encoding='utf-8'), encoding='utf-8', newline='\n')
         else: shutil.copyfile(source, ASSETS / name)
 
     version_seed = VERSION_PATH.read_bytes()
