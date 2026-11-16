@@ -1294,6 +1294,17 @@ body[data-page=query]{padding-bottom:0}
 #query-page .comparison-summary{display:block;margin:12px 0;padding:12px 0;border-block:1px solid var(--fold-rule);font-size:14px;line-height:1.8;color:var(--fold-ink)}
 #query-page .compare-common .compare-pair{margin-block:10px 16px}.calendar-dots .event{border-radius:2px}.calendar-dots .deadline{border-radius:50%}
 
+/* Shared type roles, with content-specific density. */
+:root{--tool-title-size:clamp(1.75rem,calc(1.2rem + 1.4vw),2.25rem);--tool-deck-size:.9375rem;--tool-kicker-size:.6875rem;--reading-size:1rem;--meta-size:.8125rem}
+:is(#query-page,#calendar-page,#about,#guides-page)>.editorial-heading .editorial-heading-copy>h1{font-size:var(--tool-title-size);line-height:1.4;letter-spacing:.015em}
+:is(#query-page,#calendar-page,#about,#guides-page)>.editorial-heading .editorial-kicker{font-size:var(--tool-kicker-size);letter-spacing:.16em}
+:is(#query-page,#calendar-page,#about,#guides-page)>.editorial-heading .editorial-deck{font-size:var(--tool-deck-size);line-height:1.75}
+#guides-page #guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;container-type:inline-size;container-name:guide-list}
+#guides-page .guide-card{min-width:0;overflow:hidden;border-radius:10px;text-decoration:none}#guides-page .guide-card-art{height:100px;min-height:0;display:grid;place-items:center}#guides-page .guide-card-art svg{width:40px;height:40px}#guides-page .guide-no{display:none}#guides-page .guide-card-body{padding:18px}#guides-page .guide-card-body h2{font-size:1.2rem;line-height:1.55;margin:10px 0}#guides-page .guide-card-body p{font-size:.9375rem;line-height:1.8;margin:0 0 12px}#guides-page .guide-tags span:nth-child(n+4){display:none}
+#guides-page .service-group-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 28px}#guides-page .service-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:52px;padding:9px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent}#guides-page .service-row h4{font-size:.875rem;line-height:1.6;margin:0;min-width:0}#guides-page .service-phone{font-size:1rem;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}#guides-page .service-copy-phone{min-height:44px;min-width:44px}.service-official-link{font-size:.875rem;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+#guides-page .guide-steps{font-size:var(--reading-size);line-height:1.9;min-width:0;max-width:46rem}#guides-page .guide-step li{overflow-wrap:anywhere}#guide-article-title{font-size:var(--tool-title-size);line-height:1.45}
+@container guide-list (max-width:600px){#guides-page .guide-card{display:grid;grid-template-columns:64px minmax(0,1fr)}#guides-page .guide-card-art{height:100%;min-height:100px}#guides-page .guide-card-art svg{width:32px;height:32px}#guides-page .guide-card-body{padding:14px}#guides-page .guide-card-body h2{font-size:1.125rem}#guides-page .guide-card-meta{font-size:.75rem}}
+
 /* 启动与失败状态：数据未就绪时给出可见反馈，不把空白当成“没有内容” */
 #boot-status{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;background:#6b1723;color:#fff1da;font:14px/1.5 system-ui,sans-serif;overflow:hidden}
 #boot-status[hidden]{display:none}
