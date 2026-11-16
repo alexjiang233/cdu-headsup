@@ -612,6 +612,7 @@ class Filters:
     page_size: int = 12
     opportunity_kind: str = 'deadline'
     featured: bool = False
+    phase: str = ''
 
 
 def relevant(version: dict, college: str) -> bool:
@@ -649,6 +650,8 @@ def search_match(row: CardRow, q: str) -> bool:
 
 
 def _version_ok(notice: Notice, filters: Filters) -> bool:
+    if filters.phase and phase(notice)['id'] != filters.phase:
+        return False
     if filters.level and filters.level not in {t.code for t in notice.taxonomies.all() if t.kind == 'level'} | {'unknown'}:
         return False
     if filters.college and filters.college not in {t.code for t in notice.taxonomies.all() if t.kind == 'college'}:
@@ -767,7 +770,7 @@ def _sql_scope(filters: Filters):
 def _plain_filters(filters: Filters) -> bool:
     """没有任何筛选：可以用 SQL 排序分页的快速路径。"""
     return not any([filters.q, filters.category, filters.college, filters.level,
-                    filters.year, filters.month, filters.featured, filters.view != 'all']) and \
+                    filters.year, filters.month, filters.featured, filters.phase, filters.view != 'all']) and \
         filters.interest in ('', 'any')
 
 

@@ -3,7 +3,7 @@
  'use strict';
  const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
  const home=CduData.home||{},reduced=matchMedia('(prefers-reduced-motion:reduce)');
- let page=null,paused=reduced.matches,homeKind='deadline',homeRows=[],homeLoadedAt=0,homeLoading=null,batchIndex=0;
+ let page=null,pageAnimation=null,paused=reduced.matches,homeKind='deadline',homeRows=[],homeLoadedAt=0,homeLoading=null,batchIndex=0;
  const now=()=>Date.now();
  const queryLink=(entry,compare=false)=>{const u=new URL(location.href);u.search='';u.searchParams.set('q',entry.title);if(!compare&&entry.selected_source_url)u.searchParams.set('edition',entry.selected_source_url);u.hash=compare?'compare':'all';return u.href};
  const date=(raw,precision)=>{if(precision==='day')return String(raw).slice(0,10).replaceAll('-','.');return new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(raw))};
@@ -28,7 +28,7 @@
  }
  document.querySelectorAll('[data-home-kind]').forEach(b=>b.addEventListener('click',()=>{homeKind=b.dataset.homeKind;document.querySelectorAll('[data-home-kind]').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));loadHome(true)}));
  document.getElementById('swap-activities').addEventListener('click',()=>{batchIndex=batchIndex===0?2:0;paintTickets();document.getElementById('swap-status').textContent='已切换活动预览。'});
- const toggle=document.getElementById('motion-toggle');function motion(){document.body.classList.toggle('home-paused',paused);toggle.disabled=reduced.matches;toggle.setAttribute('aria-pressed',String(paused));toggle.textContent=reduced.matches?'已减少动态效果':paused?'开启动效':'暂停动效'}toggle.addEventListener('click',()=>{paused=!paused;motion()});reduced.addEventListener('change',e=>{paused=e.matches;motion()});motion();
+ const toggle=document.getElementById('motion-toggle');function motion(){document.body.classList.toggle('home-paused',paused);toggle.disabled=reduced.matches;toggle.removeAttribute('aria-pressed');toggle.textContent=reduced.matches?'已减少动态效果':paused?'开启动效':'暂停动效'}toggle.addEventListener('click',()=>{paused=!paused;motion()});reduced.addEventListener('change',e=>{paused=e.matches;motion()});motion();
  document.addEventListener('visibilitychange',()=>document.body.classList.toggle('page-backgrounded',document.hidden));
  const count=document.getElementById('about-count');if(count)count.textContent=String(home.counts?.cards||0);const guides=document.getElementById('about-guide-count');if(guides)guides.textContent=String(home.counts?.guides||0);
  function show(view){
@@ -37,7 +37,7 @@
   document.body.dataset.page=next;document.dispatchEvent(new Event('cdu:view'));
   document.getElementById('query-heading-title').textContent='活动探索';document.querySelectorAll('.global-nav a').forEach(a=>a.dataset.page===next?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   document.title='成大早知道 · '+({home:'校园生活与活动指南',query:'活动探索',about:'关于这个项目',calendar:'活动日历',guides:'校园指南'}[next]);
-  if(page!==null&&page!==next){window.scrollTo({top:0,behavior:'instant'});const surface=document.getElementById({home:'landing',query:'query-page',about:'about',calendar:'calendar-page',guides:'guides-page'}[next]);if(!reduced.matches&&surface.animate)surface.animate([{opacity:.65,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})}page=next;if(next==='home')loadHome();
+  if(page!==null&&page!==next){pageAnimation?.cancel();window.scrollTo({top:0,behavior:'instant'});const surface=document.getElementById({home:'landing',query:'query-page',about:'about',calendar:'calendar-page',guides:'guides-page'}[next]);if(!reduced.matches&&surface.animate)pageAnimation=surface.animate([{opacity:.65,transform:'translateY(10px)'},{opacity:1,transform:'translateY(0)'}],{duration:360,easing:'cubic-bezier(.22,1,.36,1)'})}page=next;if(next==='home')loadHome();
  }
  document.querySelectorAll('[data-copy]').forEach(button=>button.addEventListener('click',async()=>{
 

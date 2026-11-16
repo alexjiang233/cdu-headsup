@@ -1305,6 +1305,11 @@ body[data-page=query]{padding-bottom:0}
 #guides-page .guide-steps{font-size:var(--reading-size);line-height:1.9;min-width:0;max-width:46rem}#guides-page .guide-step li{overflow-wrap:anywhere}#guide-article-title{font-size:var(--tool-title-size);line-height:1.45}
 @container guide-list (max-width:600px){#guides-page .guide-card{display:grid;grid-template-columns:64px minmax(0,1fr)}#guides-page .guide-card-art{height:100%;min-height:100px}#guides-page .guide-card-art svg{width:32px;height:32px}#guides-page .guide-card-body{padding:14px}#guides-page .guide-card-body h2{font-size:1.125rem}#guides-page .guide-card-meta{font-size:.75rem}}
 
+/* Motion remains optional; data and final content never depend on animation completion. */
+@media(prefers-reduced-motion:reduce){.opportunity-switch button,.home-recent-tabs button{transition:background-color 120ms,color 120ms}.fold-filter-dialog::backdrop{animation:none}.hero-activities,.orbit-art{animation:none!important}}
+@media(prefers-reduced-motion:no-preference){.home-recent-row h3,.home-category-links a{transition:color 160ms ease}.home-search button,.home-recent-tabs button{transition:background-color 160ms ease,color 160ms ease}}
+.guide-card:focus-visible{outline:2px solid var(--focus);outline-offset:4px}.service-group,.calendar-board,.home-picks{min-width:0}
+
 /* 启动与失败状态：数据未就绪时给出可见反馈，不把空白当成“没有内容” */
 #boot-status{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;background:#6b1723;color:#fff1da;font:14px/1.5 system-ui,sans-serif;overflow:hidden}
 #boot-status[hidden]{display:none}
@@ -1320,8 +1325,8 @@ body[data-page=query]{padding-bottom:0}
 .boot-message{font-size:13px;color:#edc8bd;min-height:24px;text-align:center;max-width:85vw}
 .boot-line{width:94px;height:2px;background:#efc9af30;overflow:hidden}
 .boot-line:after{content:'';display:block;width:45%;height:100%;background:#ffe3b6;animation:boot-line 1.3s ease-in-out infinite}
-#boot-status.is-leaving{animation:boot-reveal .75s cubic-bezier(.22,1,.36,1) both;pointer-events:none}
-body.is-revealing>header,body.is-revealing>main,body.is-revealing>footer{animation:content-reveal .85s cubic-bezier(.22,1,.36,1) both}
+#boot-status.is-leaving{animation:boot-reveal .28s cubic-bezier(.22,1,.36,1) both;pointer-events:none}
+body.is-revealing>header,body.is-revealing>main,body.is-revealing>footer{animation:content-reveal .4s cubic-bezier(.22,1,.36,1) both}
 #boot-status[data-state=error] .boot-line{display:none}
 #boot-status button{margin-left:14px;border:1px solid #ffd9c2;background:transparent;color:inherit;
   border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}

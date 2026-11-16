@@ -4,6 +4,8 @@
  const heading=document.getElementById('about-title'),deck=document.querySelector('#about .about-heading .editorial-deck');
  if(!heading||!deck||document.querySelector('[data-journey-trigger]'))return;
  const storyURL=new URL('journey.html',document.currentScript.src);storyURL.search=new URL(document.currentScript.src).search;storyURL.searchParams.set('via','about');
+ const sceneURL=new URL('journey-scene.js',document.currentScript.src);sceneURL.search=new URL(document.currentScript.src).search;let sceneReady=null;
+ function loadScene(){if(window.CduJourneyScene)return Promise.resolve();if(!sceneReady)sceneReady=new Promise((resolve,reject)=>{const script=document.createElement('script');const timer=setTimeout(()=>{script.remove();sceneReady=null;reject(new Error('scene timeout'))},15000);script.src=sceneURL.href;script.onload=()=>{clearTimeout(timer);if(window.CduJourneyScene)resolve();else{sceneReady=null;reject(new Error('scene unavailable'))}};script.onerror=()=>{clearTimeout(timer);script.remove();sceneReady=null;reject(new Error('scene unavailable'))};document.body.append(script)});return sceneReady}
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  let sceneController=null;let ready=null,sequence=0,leaving=false,source=null,fracture=null,scrollBefore=0;
  const inertBefore=new Map();
@@ -40,7 +42,7 @@
    await prime();if(attempt!==sequence||document.body.dataset.page!=='about')return;
    dialog.close();document.body.classList.remove('journey-door-open');document.body.classList.add('journey-leaving');
    for(const n of document.querySelectorAll('body > header,body > main,body > footer')){inertBefore.set(n,n.inert);n.inert=true}
-   sceneController=new AbortController();await window.CduJourneyScene.play({signal:sceneController.signal,reduced:reduced.matches,onHome:()=>{reset(false);location.hash='home';window.scrollTo({top:0,behavior:'instant'})}});
+   sceneController=new AbortController();const activeScene=sceneController;await loadScene();if(activeScene.signal.aborted)return;await window.CduJourneyScene.play({signal:activeScene.signal,reduced:reduced.matches,onHome:()=>{reset(false);location.hash='home';window.scrollTo({top:0,behavior:'instant'})}});
    if(attempt!==sequence)return;try{sessionStorage.setItem('cdu-journey-focus',source.id)}catch(_){}location.assign(storyURL.href);
   }catch(_){if(attempt!==sequence)return;restore();document.body.classList.add('journey-door-open');if(!dialog.open)dialog.showModal();status.textContent='那一页暂时没有打开，再试一次？';proceed.focus({preventScroll:true})}
  });

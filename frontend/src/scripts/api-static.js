@@ -52,7 +52,9 @@ window.CduApi = (() => {
     if (cache.has(key)) return cache.get(key);
     if (pending.has(key)) return pending.get(key);
     const promise = (async () => {
-      const response = await fetch(dataUrl(parts), { headers: { Accept: 'application/json' } });
+      const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15000);
+      try {
+      const response = await fetch(dataUrl(parts), { headers: { Accept: 'application/json' }, signal:controller.signal });
       if (!response.ok) {
         let detail = '';
         try { detail = (await response.json()).detail || ''; } catch (_) { /* 静态服务器 404 通常是 HTML */ }
@@ -61,6 +63,7 @@ window.CduApi = (() => {
       const payload = await response.json();
       cache.set(key, payload);
       return payload;
+      } finally {clearTimeout(timer);}
     })();
     pending.set(key, promise);
     try {
@@ -87,6 +90,8 @@ window.CduApi = (() => {
       throw badRequest('view 只能是 all / discover / registration / compare / opportunities');
     }
     const opportunityKind = String(params.opportunity_kind || 'deadline');
+    const phaseFilter = String(params.phase || '');
+    if (!['', 'today', 'before_deadline', 'deadline_passed', 'scheduled', 'upcoming', 'past', 'unknown'].includes(phaseFilter)) throw badRequest('phase 不是有效的时间状态');
     if (!['deadline', 'event'].includes(opportunityKind)) throw badRequest('opportunity_kind 只能是 deadline / event');
     if (!['', '0', '1'].includes(String(params.featured ?? ''))) throw badRequest('featured 只能是 0 / 1');
     let month = params.month === undefined || params.month === null ? '' : String(params.month);
@@ -109,6 +114,7 @@ window.CduApi = (() => {
       q: String(params.q === undefined || params.q === null ? '' : params.q).slice(0, 120),
       view,
       opportunity_kind: opportunityKind,
+      phase: phaseFilter,
       featured: String(params.featured || '') === '1',
       category: String(params.categories || params.category || ''),
       college: String(params.college === undefined || params.college === null ? '' : params.college),
@@ -264,6 +270,7 @@ window.CduApi = (() => {
   }
 
   function versionOk(card, version, filters) {
+    if (filters.phase && phase(version).id !== filters.phase) return false;
     if (filters.level && !(version.levels || []).includes(filters.level) && filters.level !== 'unknown') return false;
     if (filters.college && !(version.colleges || []).includes(filters.college)) return false;
     if (filters.year) {
@@ -279,6 +286,7 @@ window.CduApi = (() => {
   }
 
   function selectionKey(filters) {
+    if (filters.phase) return '';
     const simple = filters.view === 'all' && !filters.q && !filters.category &&
       (!filters.interest || filters.interest === 'any');
     if (!simple) return '';
@@ -564,7 +572,7 @@ window.CduApi = (() => {
 
   function plainFilters(filters) {
     return !filters.q && !filters.category && !filters.college && !filters.level &&
-      !filters.year && !filters.month && !filters.featured && filters.view === 'all' &&
+      !filters.year && !filters.month && !filters.featured && !filters.phase && filters.view === 'all' &&
       (filters.interest === '' || filters.interest === 'any');
   }
 
@@ -878,8 +886,9 @@ window.CduApi = (() => {
       if (!REVISION.startsWith('__CDU_')) url.searchParams.set('v', REVISION);
       script.src = url.toString();
       script.async = false; // 并行下载，仍按插入顺序执行。
-      script.onload = resolve;
-      script.onerror = () => reject(new Error('脚本加载失败：' + src));
+      const timer = setTimeout(() => {script.remove();reject(new Error('脚本加载超时：' + src));}, 15000);
+      script.onload = () => {clearTimeout(timer);resolve();};
+      script.onerror = () => {clearTimeout(timer);reject(new Error('脚本加载失败：' + src));};
       document.body.append(script);
     })));
   }

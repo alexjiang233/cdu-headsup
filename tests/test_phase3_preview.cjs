@@ -10,6 +10,7 @@ const context = {
   CDU_STATIC_NOW: '2026-11-16T12:00:00+08:00',
   document: { baseURI: `file:///${path.join(site, 'index.html').replace(/\\/g, '/')}` },
   URL, URLSearchParams, Intl, Date, Map, Set, Object, Array, String, Number, Math, Promise, Error,
+  AbortController, setTimeout, clearTimeout,
   fetch: async (url) => {
     const pathname = new URL(url).pathname;
     const relative = decodeURIComponent(pathname.slice(pathname.indexOf('/data/') + 6));
@@ -34,5 +35,16 @@ vm.runInNewContext(bundle, context, { filename: 'phase3-static-api.js' });
     assert.deepEqual(compact(preview.results), compact(full.results.slice(0, 4)),
       `${kind}: lightweight preview equals first four full-query records`);
   }
+  for (const phase of ['upcoming', 'past', 'unknown']) {
+    const filtered = await context.CduApi.activities({ view: 'all', phase, page: 1, page_size: 48 });
+    const filteredRows = filtered.results.slice();
+    for (let page = 2; page <= filtered.total_pages; page++) {
+      filteredRows.push(...(await context.CduApi.activities({ view: 'all', phase, page, page_size: 48 })).results);
+    }
+    assert.equal(filteredRows.length, filtered.count, `${phase}: filtered pages match result count`);
+    assert.equal(new Set(filteredRows.map((row) => row.id)).size, filteredRows.length, `${phase}: no duplicate records across pages`);
+    assert.ok(filteredRows.every((row) => row.phase && row.phase.id === phase), `${phase}: every result has the requested phase`);
+  }
+  await assert.rejects(context.CduApi.activities({ phase: 'bogus' }), /HTTP 400/);
   console.log('Fixed-clock recent preview parity passed for deadline and event');
 })().catch((error) => { console.error(error); process.exitCode = 1; });

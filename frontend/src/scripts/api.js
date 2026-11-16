@@ -11,14 +11,17 @@ window.CduApi = (() => {
   const listeners = new Set();
 
   async function request(path, options) {
-    const response = await fetch(BASE + path, Object.assign({ headers: { Accept: 'application/json' } }, options));
+    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 15000);
+    try {
+    const response = await fetch(BASE + path, Object.assign({ headers: { Accept: 'application/json' }, signal:controller.signal }, options));
     if (!response.ok) {
       const error = new Error('HTTP ' + response.status);
       error.status = response.status;
       try { error.detail = (await response.json()).detail; } catch (_) { /* 非 JSON 错误体 */ }
       throw error;
     }
-    return response.json();
+    return await response.json();
+    } finally {clearTimeout(timer);}
   }
 
   const state = { meta: null, taxonomies: null, home: null, ready: false, error: null };
@@ -124,8 +127,9 @@ window.CduApi = (() => {
       const script = document.createElement('script');
       script.src = src;
       script.async = false; // 并行下载，仍按插入顺序执行。
-      script.onload = resolve;
-      script.onerror = () => reject(new Error('脚本加载失败：' + src));
+      const timer = setTimeout(() => {script.remove();reject(new Error('脚本加载超时：' + src));}, 15000);
+      script.onload = () => {clearTimeout(timer);resolve();};
+      script.onerror = () => {clearTimeout(timer);reject(new Error('脚本加载失败：' + src));};
       document.body.append(script);
     })));
   }

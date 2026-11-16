@@ -65,3 +65,19 @@ class OpportunityApiTests(TestCase):
         self.assertEqual(payload['count'], 2)
         self.assertEqual([r['id'] for r in payload['results']], ['event-today', 'event-soon'])
         self.assertEqual(payload['results'][0]['opportunity']['status'], 'today')
+
+    def test_phase_filter_upcoming_past_unknown_and_invalid(self):
+        self.add('phase-upcoming', stage='2026-11-20')
+        self.add('phase-past', stage='2026-11-15')
+        self.add('phase-unknown')
+        with patch('catalog.services.china_now', return_value=self.now):
+            responses = {
+                value: self.client.get('/api/v1/activities/?phase=' + value)
+                for value in ('upcoming', 'past', 'unknown')
+            }
+            invalid = self.client.get('/api/v1/activities/?phase=bogus')
+        for value, response in responses.items():
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual({row['id'] for row in response.json()['results']}, {'phase-' + value})
+            self.assertEqual(response.json()['count'], 1)
+        self.assertEqual(invalid.status_code, 400)

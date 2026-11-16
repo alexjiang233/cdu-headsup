@@ -18,12 +18,13 @@ ASSETS = DIST / 'assets'
 
 # The unpublished journey stays opt-in until separately released.
 INCLUDE_JOURNEY = os.environ.get('CDU_INCLUDE_JOURNEY') == '1'
-SCRIPTS = ['core.js', 'calendar-core.js', 'page.js', 'catalog-ui.js', 'calendar-ui.js', 'life.js', 'explore.js', 'journey-scene.js', 'journey.js', 'souvenir.js']
+SCRIPTS = ['core.js', 'calendar-core.js', 'page.js', 'catalog-ui.js', 'calendar-ui.js', 'life.js', 'explore.js', 'journey.js', 'souvenir.js']
 if not INCLUDE_JOURNEY: SCRIPTS = [name for name in SCRIPTS if name not in {'journey-scene.js','journey.js','souvenir.js'}]
 EXTRA_ASSETS = {'favicon-white.png': SRC / 'brand' / 'favicon-white.png'}
 EXTRA_ASSETS['updates.html'] = SRC / 'content' / 'updates.html'
 VERSION_PATH = SRC / 'site-version.json'
 if INCLUDE_JOURNEY:
+    EXTRA_ASSETS['journey-scene.js'] = SRC / 'scripts' / 'journey-scene.js'
     EXTRA_ASSETS['journey.html'] = SRC / 'content' / 'journey.html'
     EXTRA_ASSETS['souvenir-art.png'] = SRC / 'brand' / 'souvenir-art.png'
 
@@ -43,8 +44,8 @@ BOOT_STYLE = """
 .boot-message{font-size:13px;color:#edc8bd;min-height:24px;text-align:center;max-width:85vw}
 .boot-line{width:94px;height:2px;background:#efc9af30;overflow:hidden}
 .boot-line:after{content:'';display:block;width:45%;height:100%;background:#ffe3b6;animation:boot-line 1.3s ease-in-out infinite}
-#boot-status.is-leaving{animation:boot-reveal .75s cubic-bezier(.22,1,.36,1) both;pointer-events:none}
-body.is-revealing>header,body.is-revealing>main,body.is-revealing>footer{animation:content-reveal .85s cubic-bezier(.22,1,.36,1) both}
+#boot-status.is-leaving{animation:boot-reveal .28s cubic-bezier(.22,1,.36,1) both;pointer-events:none}
+body.is-revealing>header,body.is-revealing>main,body.is-revealing>footer{animation:content-reveal .4s cubic-bezier(.22,1,.36,1) both}
 #boot-status[data-state=error] .boot-line{display:none}
 #boot-status button{margin-left:14px;border:1px solid #ffd9c2;background:transparent;color:inherit;
   border-radius:6px;padding:4px 10px;font:inherit;cursor:pointer}
@@ -84,8 +85,8 @@ BOOT_SCRIPT = """
     clearTimeout(slow);
     requestAnimationFrame(function(){requestAnimationFrame(function(){
       document.body.classList.remove('is-booting');document.body.classList.add('is-revealing');content.forEach(function(node){node.inert=false});
-      setTimeout(function(){document.body.classList.remove('is-revealing')},900);
-      if(status){status.classList.add('is-leaving');setTimeout(function(){status.hidden=true},matchMedia('(prefers-reduced-motion:reduce)').matches?0:750)}
+      setTimeout(function(){document.body.classList.remove('is-revealing')},450);
+      if(status){status.classList.add('is-leaving');setTimeout(function(){status.hidden=true},matchMedia('(prefers-reduced-motion:reduce)').matches?0:280)}
     })});
   }).catch(function(error){
     clearTimeout(slow);

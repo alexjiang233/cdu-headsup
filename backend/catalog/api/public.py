@@ -84,6 +84,9 @@ def activity_list(request):
     featured = request.GET.get('featured', '')
     if featured not in ('', '0', '1'):
         raise BadRequest('featured 只能是 0 / 1')
+    phase = request.GET.get('phase', '')
+    if phase not in ('', 'today', 'before_deadline', 'deadline_passed', 'scheduled', 'upcoming', 'past', 'unknown'):
+        raise BadRequest('phase 不是有效的时间状态')
     month = request.GET.get('month', '')
     if month and month != 'unknown':
         try:
@@ -116,6 +119,7 @@ def activity_list(request):
         page_size=page_size,
         opportunity_kind=opportunity_kind,
         featured=featured == '1',
+        phase=phase,
     )
     data = services.query_entries(filters)
     results = data['results']

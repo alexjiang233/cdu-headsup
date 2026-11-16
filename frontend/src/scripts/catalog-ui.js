@@ -8,7 +8,7 @@
  const materialMap=new Map(batch.records.map(r=>[r.id,r]));
  const proofMap=new Map(proof.records.map(r=>[r.id,r]));
  const categories={sports:'运动健身',creative:'文化创作',technology:'科技竞赛',speech:'演讲表达',volunteering:'志愿服务',learning:'学习发展',exchange:'国际交流',practice:'社会实践',recruitment:'组织招募',career:'生涯就业',reference:'参考资料'};
- let visibleLimit=12,pageIndex=1,lastRows=[],draftFilters=null,draftSerial=0,draftTimer=null;const PAGE_SIZE=12;
+ let visibleLimit=12,pageIndex=1,lastRows=[],draftFilters=null,draftSerial=0,draftTimer=null,searchTimer=null,composing=false;const PAGE_SIZE=12;
  let serverRows=[],serverCount=0,serverPages=1,serverPage=1,renderSeq=0;
  let hasRendered=false;
  const state={view:'home',q:'',college:'',level:'',year:'',category:'',phase:'',month:'',month_basis:'seasonal',interest:'any',opportunity_kind:'deadline',featured:''};
@@ -486,7 +486,7 @@
   const seq=++renderSeq;
   const params={view:state.view,q:state.q,year:state.year,college:state.college,level:state.level,
                 month:state.month,month_basis:state.month_basis,interest:state.interest,
-                categories:state.category,page:urlPage(),opportunity_kind:state.opportunity_kind,featured:state.featured};
+                categories:state.category,phase:state.phase,page:urlPage(),opportunity_kind:state.opportunity_kind,featured:state.featured};
   const key=JSON.stringify(params);
   if(key===successfulKey&&key===inflightKey&&Date.now()-inflightAt<800&&serverRows.length){return {count:serverCount,page:serverPage,total_pages:serverPages,results:serverRows}}
   inflightKey=key;inflightAt=Date.now();
@@ -865,26 +865,28 @@ function comparisonCard(entry){
   const n=['college','level','year','phase'].filter(k=>state[k]).length;filters.querySelector('summary').textContent='更多筛选'+(n?' · '+n:'');
 
  }
- function reset(){if(draftFilters){for(const k of filterKeys)draftFilters[k]=k==='month_basis'?'seasonal':k==='interest'?'any':k==='opportunity_kind'?'deadline':'';syncControls();previewDraft();return}try{localStorage.removeItem('cdu-college-preference')}catch{}visibleLimit=12;pageIndex=1;dropPageParam();yearSelection.clear();editionSelection.clear();for(const k of filterKeys)state[k]=k==='month_basis'?'seasonal':k==='interest'?'any':k==='opportunity_kind'?'deadline':'';saveState();syncControls();render()}
+ function reset(){clearTimeout(searchTimer);if(draftFilters){for(const k of filterKeys)draftFilters[k]=k==='month_basis'?'seasonal':k==='interest'?'any':k==='opportunity_kind'?'deadline':'';syncControls();previewDraft();return}try{localStorage.removeItem('cdu-college-preference')}catch{}visibleLimit=12;pageIndex=1;dropPageParam();yearSelection.clear();editionSelection.clear();for(const k of filterKeys)state[k]=k==='month_basis'?'seasonal':k==='interest'?'any':k==='opportunity_kind'?'deadline':'';saveState();syncControls();render()}
  document.getElementById('my-college').addEventListener('change',e=>{if(!draftFilters)try{localStorage.setItem('cdu-college-preference',e.target.value)}catch{}select('interest',e.target.value)});
- document.getElementById('reset').addEventListener('click',reset);document.getElementById('clear-query').addEventListener('click',()=>select('q',''));
+ document.getElementById('reset').addEventListener('click',reset);document.getElementById('clear-query').addEventListener('click',()=>{clearTimeout(searchTimer);select('q','')});
  document.querySelector('.skip').addEventListener('click',e=>{e.preventDefault();state.view='all';saveState();syncControls();render();const results=document.getElementById('results');results.tabIndex=-1;results.focus();results.scrollIntoView({block:'start',behavior:reduced.matches?'instant':'smooth'})});
  for(const key of ['college','level','year','phase','month_basis'])document.getElementById(key).addEventListener('change',e=>select(key,e.target.value));
- document.getElementById('query').addEventListener('input',e=>select('q',e.target.value));
+ const queryInput=document.getElementById('query');
+ function scheduleSearch(){clearTimeout(searchTimer);if(composing)return;const value=queryInput.value;searchTimer=setTimeout(()=>select('q',value),160)}
+ queryInput.addEventListener('compositionstart',()=>{composing=true;clearTimeout(searchTimer)});queryInput.addEventListener('compositionend',()=>{composing=false;scheduleSearch()});queryInput.addEventListener('input',scheduleSearch);
  document.querySelectorAll('[data-opportunity-kind]').forEach(b=>b.addEventListener('click',()=>select('opportunity_kind',b.dataset.opportunityKind)));
  document.getElementById('only-featured').addEventListener('change',e=>{if((draftFilters||state).view==='discover')(draftFilters||state).view='all';select('featured',e.target.checked?'1':'')});
  function previewDraft(){
   clearTimeout(draftTimer);const ticket=++draftSerial;
   document.dispatchEvent(new CustomEvent('cdu:draft-count',{detail:{loading:true}}));
-  draftTimer=setTimeout(async()=>{if(!draftFilters||ticket!==draftSerial)return;try{const f=draftFilters,data=await CduApi.activities({view:f.view,q:f.q,categories:f.category,interest:f.interest,level:f.level,college:f.college,year:f.year,month:f.month,month_basis:f.month_basis,opportunity_kind:f.opportunity_kind,featured:f.featured,page:1});if(draftFilters&&ticket===draftSerial)document.dispatchEvent(new CustomEvent('cdu:draft-count',{detail:{count:data.count}}))}catch(_){if(draftFilters&&ticket===draftSerial)document.dispatchEvent(new CustomEvent('cdu:draft-count',{detail:{error:true}}))}},160);
+  draftTimer=setTimeout(async()=>{if(!draftFilters||ticket!==draftSerial)return;try{const f=draftFilters,data=await CduApi.activities({view:f.view,q:f.q,categories:f.category,phase:f.phase,interest:f.interest,level:f.level,college:f.college,year:f.year,month:f.month,month_basis:f.month_basis,opportunity_kind:f.opportunity_kind,featured:f.featured,page:1});if(draftFilters&&ticket===draftSerial)document.dispatchEvent(new CustomEvent('cdu:draft-count',{detail:{count:data.count}}))}catch(_){if(draftFilters&&ticket===draftSerial)document.dispatchEvent(new CustomEvent('cdu:draft-count',{detail:{error:true}}))}},160);
  }
  window.CduExploreFilters={
   begin(){draftFilters={...state};previewDraft()},
   cancel(){draftSerial++;clearTimeout(draftTimer);draftFilters=null;syncControls()},
   apply(){if(!draftFilters)return;history.pushState(null,'',location.href);Object.assign(state,draftFilters);draftFilters=null;draftSerial++;clearTimeout(draftTimer);try{if(state.interest==='any')localStorage.removeItem('cdu-college-preference');else localStorage.setItem('cdu-college-preference',state.interest)}catch(_){}dropPageParam();saveState();syncControls();return render()}
  };
- document.getElementById('views').addEventListener('click',e=>{const a=e.target.closest('[data-view]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();visibleLimit=12;pageIndex=1;dropPageParam();history.pushState(null,'',location.href);state.view=a.dataset.view;if(state.view==='opportunities'){state.month='';state.year='';state.phase=''}saveState();syncControls();render()});
- addEventListener('hashchange',()=>{readState();syncControls();render()});addEventListener('popstate',()=>{readState();syncControls();render()});
+ document.getElementById('views').addEventListener('click',e=>{const a=e.target.closest('[data-view]');if(!a||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||e.button!==0)return;e.preventDefault();clearTimeout(searchTimer);visibleLimit=12;pageIndex=1;history.pushState(null,'',location.href);dropPageParam();state.view=a.dataset.view;if(state.view==='opportunities'){state.month='';state.year='';state.phase=''}saveState();syncControls();render()});
+ addEventListener('hashchange',()=>{clearTimeout(searchTimer);readState();syncControls();render()});addEventListener('popstate',()=>{clearTimeout(searchTimer);readState();syncControls();render()});
 
  const reduced=matchMedia('(prefers-reduced-motion:reduce)');
  function moveNav(){if(document.getElementById('query-page').hidden)return;const nav=document.getElementById('views'),active=nav.querySelector('[aria-current]');if(!active)return;let line=nav.querySelector('.nav-line');if(!line){line=el('span',undefined,'nav-line');line.setAttribute('aria-hidden','true');nav.append(line)}line.style.transform='translateX('+active.offsetLeft+'px) scaleX('+active.offsetWidth+')'}
