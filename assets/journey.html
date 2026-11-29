@@ -289,7 +289,7 @@ html{scroll-padding-top:90px}.reader-home,.journey-return{min-height:44px;displa
 
 <hr>
 
-<footer class="reader-end"><button class="end-mark" id="journey-note-trigger" type="button" aria-label="翻开最后的一张便笺">。</button><p>一点好奇，慢慢长成一份校园生活指南。</p><a href="../#home">返回首页 ↗</a> <span aria-hidden="true"> · </span> <a href="#top">再回到开头 ↑</a><div class="standalone-versions"><span data-database-date>数据库版本：2026.11.03</span><span>网站版本：v8.1.5</span></div></footer></article></main><div class="reader-veil" aria-hidden="true"></div><script>(() => {
+<footer class="reader-end"><button class="end-mark" id="journey-note-trigger" type="button" aria-label="翻开最后的一张便笺">。</button><p>一点好奇，慢慢长成一份校园生活指南。</p><a href="../#home">返回首页 ↗</a> <span aria-hidden="true"> · </span> <a href="#top">再回到开头 ↑</a><div class="standalone-versions"><span data-database-date>数据库版本：—</span><span>网站版本：v8.1.5</span></div></footer></article></main><div class="reader-veil" aria-hidden="true"></div><script>(() => {
 
  const exit=document.querySelector('.journey-return'),target=new URL('../',location.href);target.hash='about';exit.href=target.href;
 
@@ -313,4 +313,4 @@ html{scroll-padding-top:90px}.reader-home,.journey-return{min-height:44px;displa
 
 })();
 
-</script><dialog class="reader-note" aria-labelledby="reader-note-title"><h2 id="reader-note-title">最初，你只是说。</h2><blockquote><p>“你先试试。”</p></blockquote><p>于是，就有了后来。</p><button type="button">把便笺放回去</button></dialog><script>(()=>{const trigger=document.getElementById('journey-note-trigger'),note=document.querySelector('.reader-note');trigger.addEventListener('click',()=>note.showModal());note.querySelector('button').addEventListener('click',()=>{note.close();trigger.focus({preventScroll:true})});})();</script></body></html>
+</script><dialog class="reader-note" aria-labelledby="reader-note-title"><h2 id="reader-note-title">最初，你只是说。</h2><blockquote><p>“你先试试。”</p></blockquote><p>于是，就有了后来。</p><button type="button">把便笺放回去</button></dialog><script>(()=>{const trigger=document.getElementById('journey-note-trigger'),note=document.querySelector('.reader-note');trigger.addEventListener('click',()=>note.showModal());note.querySelector('button').addEventListener('click',()=>{note.close();trigger.focus({preventScroll:true})});})();</script><script>(()=>{fetch('../api/v1/meta/').then(r=>{if(!r.ok)throw Error();return r.json()}).then(m=>{const d=new Date(m.published_at);if(!Number.isFinite(d.getTime()))return;const t=new Intl.DateTimeFormat('zh-CN',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(d).replaceAll('/','.');document.querySelectorAll('[data-database-date]').forEach(n=>n.textContent='数据库版本：'+t)}).catch(()=>{})})();</script></body></html>
