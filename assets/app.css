@@ -1199,6 +1199,29 @@ body[data-page=query]{padding-bottom:0}
 @media(prefers-reduced-motion:no-preference){.home-recent-row h3,.home-category-links a{transition:color 160ms ease}.home-search button,.home-recent-tabs button{transition:background-color 160ms ease,color 160ms ease}}
 .guide-card:focus-visible{outline:2px solid var(--focus);outline-offset:4px}.service-group,.calendar-board,.home-picks{min-width:0}
 
+@media (prefers-reduced-motion: no-preference) {
+ #query-page .month-tabs button,#query-page .category-tabs button,.fold-filter-dialog .month-tabs button,.fold-filter-dialog .category-tabs button {transition:background-color 220ms ease,color 220ms ease,border-color 220ms ease,transform 220ms cubic-bezier(.22,1,.36,1)}
+ #query-page .month-tabs button:active,#query-page .category-tabs button:active,.fold-filter-dialog .month-tabs button:active,.fold-filter-dialog .category-tabs button:active {transform:scale(.97)}
+ .entry-details[open] > .detail-content,.calendar-agenda-item details[open] > div {animation:cdu-detail-arrive 280ms cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes cdu-detail-arrive {from {opacity:.75;transform:translateY(-5px)} to {opacity:1;transform:translateY(0)}}
+@supports (interpolate-size: allow-keywords) and selector(details::details-content) {
+ @media (prefers-reduced-motion: no-preference) {
+  .entry-details,.calendar-agenda-item details {interpolate-size:allow-keywords}
+  .entry-details::details-content,.calendar-agenda-item details::details-content {block-size:0;overflow:clip;transition:block-size 300ms cubic-bezier(.22,1,.36,1),content-visibility 300ms allow-discrete}
+  .entry-details[open]::details-content,.calendar-agenda-item details[open]::details-content {block-size:auto}
+ }
+}
+
+@media (prefers-reduced-motion:no-preference){
+ .fold-filter-dialog .fold-filter-host{animation:filter-content-rise .55s .12s cubic-bezier(.22,1,.36,1) both}
+ .fold-filter-dialog::backdrop{animation-duration:.52s}
+ .fold-filter-dialog[data-closing]::backdrop{animation-duration:.35s}
+ #query-page .month-tabs button:active,#query-page .category-tabs button:active,.fold-filter-dialog .month-tabs button:active,.fold-filter-dialog .category-tabs button:active{transform:scale(.92)}
+ .entry-details[open]>.detail-content,.calendar-agenda-item details[open]>div{animation-duration:420ms}
+}
+@keyframes filter-content-rise{from{opacity:.35;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
 /* 启动与失败状态：数据未就绪时给出可见反馈，不把空白当成“没有内容” */
 #boot-status{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;background:#6b1723;color:#fff1da;font:14px/1.5 system-ui,sans-serif;overflow:hidden}
 #boot-status[hidden]{display:none}

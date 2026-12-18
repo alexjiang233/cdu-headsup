@@ -38,7 +38,7 @@ window.CduProjection = window.CduProjection || {
 
 window.CduApi = (() => {
   'use strict';
-  const REVISION = 'rev-static-20261129-64e1da162a';
+  const REVISION = 'rev-static-20261218-93f5b34bca';
   const FIXED_NOW = (() => {
     try {
       const raw = globalThis.CDU_STATIC_NOW;
